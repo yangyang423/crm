@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>销售管理系统</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2535;
+  --bg4: #252d3d;
+  --border: #2a3347;
+  --accent: #4f8ef7;
+  --accent2: #7c5cfc;
+  --accent3: #00d4aa;
+  --danger: #f74f6a;
+  --warning: #f7a94f;
+  --success: #4ff77a;
+  --text: #e8eaf0;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+#loginPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 30% 50%, rgba(79,142,247,0.12) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 20%, rgba(124,92,252,0.10) 0%, transparent 50%),
+              var(--bg);
+}
+
+.login-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px 40px;
+  width: 380px;
+  box-shadow: var(--card-shadow);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo .logo-icon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.login-logo h1 { font-size: 20px; font-weight: 600; color: var(--text); }
+.login-logo p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+.form-group select option { background: var(--bg3); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; width: 100%; justify-content: center; padding: 12px; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-danger { background: rgba(247,79,106,0.15); color: var(--danger); border: 1px solid rgba(247,79,106,0.3); }
+.btn-danger:hover { background: rgba(247,79,106,0.25); }
+.btn-success { background: rgba(79,247,122,0.15); color: var(--success); border: 1px solid rgba(79,247,122,0.3); }
+.btn-accent { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.3); }
+.btn-accent:hover { background: rgba(79,142,247,0.25); }
+.login-error { color: var(--danger); font-size: 13px; text-align: center; margin-top: 8px; min-height: 20px; }
+.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; }
+.sidebar-logo { padding: 20px; border-bottom: 1px solid var(--border); }
+.sidebar-logo .logo-text { font-size: 16px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.sidebar-logo .logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-section { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 4px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; color: var(--text2); transition: all 0.15s; margin-bottom: 2px; font-size: 13.5px; }
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: rgba(79,142,247,0.15); color: var(--accent); }
+.nav-item .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+.sidebar-user { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.user-avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: var(--text3); }
+.logout-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 4px; border-radius: 4px; transition: color 0.2s; }
+.logout-btn:hover { color: var(--danger); }
+.main-content { margin-left: 220px; min-height: 100vh; padding: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; }
+.page-subtitle { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; right: 0; width: 60px; height: 60px; border-radius: 0 0 0 60px; opacity: 0.15; }
+.stat-card.blue::before { background: var(--accent); }
+.stat-card.purple::before { background: var(--accent2); }
+.stat-card.green::before { background: var(--accent3); }
+.stat-card.orange::before { background: var(--warning); }
+.stat-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+.stat-value { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.stat-card.blue .stat-value { color: var(--accent); }
+.stat-card.purple .stat-value { color: var(--accent2); }
+.stat-card.green .stat-value { color: var(--accent3); }
+.stat-card.orange .stat-value { color: var(--warning); }
+.stat-change { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 14px; font-size: 12px; color: var(--text3); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.05em; }
+td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid rgba(42,51,71,0.5); color: var(--text); }
+tr:hover td { background: rgba(79,142,247,0.03); }
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+.badge-green { background: rgba(79,247,122,0.15); color: var(--success); }
+.badge-orange { background: rgba(247,169,79,0.15); color: var(--warning); }
+.badge-red { background: rgba(247,79,106,0.15); color: var(--danger); }
+.badge-purple { background: rgba(124,92,252,0.15); color: var(--accent2); }
+.badge-gray { background: rgba(138,146,164,0.15); color: var(--text2); }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.search-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; width: 220px; transition: border-color 0.2s; }
+.search-input:focus { border-color: var(--accent); }
+.filter-select { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; cursor: pointer; }
+.filter-select option { background: var(--bg3); }
+.filters .date-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.2s; }
+.modal-close:hover { background: var(--bg3); color: var(--text); }
+.modal-body { padding: 24px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.reminder-banner { background: linear-gradient(135deg, rgba(247,169,79,0.15), rgba(247,79,106,0.1)); border: 1px solid rgba(247,169,79,0.3); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: none; }
+.reminder-banner.show { display: block; }
+.reminder-banner-title { font-size: 13px; font-weight: 600; color: var(--warning); margin-bottom: 8px; }
+.reminder-item { font-size: 12px; color: var(--text2); padding: 4px 0; display: flex; gap: 12px; }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.chart-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+.chart-container { position: relative; height: 220px; }
+.tabs { display: flex; gap: 4px; background: var(--bg3); padding: 4px; border-radius: 10px; margin-bottom: 20px; width: fit-content; }
+.tab { padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.2s; border: none; background: none; font-family: inherit; }
+.tab.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.points-log-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(42,51,71,0.5); }
+.points-change-pos { color: var(--success); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.points-change-neg { color: var(--danger); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+.tag { display: inline-flex; align-items: center; padding: 2px 8px; background: var(--bg4); border-radius: 4px; font-size: 11px; color: var(--text2); margin: 2px; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.pagination { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 16px; font-size: 13px; color: var(--text2); }
+.page-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--text); font-size: 12px; transition: all 0.15s; }
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.admin-only { display: none; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">📊</div>
+      <h1>销售管理系统</h1>
+      <p>请登录您的账号</p>
+    </div>
+    <div class="form-group"><label>用户名</label><input type="text" id="loginUsername" placeholder="输入用户名" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="输入密码" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" onclick="doLogin()">登录</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+<div id="app" style="display:none">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-text">📊 销售管理系统</div><div class="logo-sub">数据云端实时同步</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">主要功能</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="nav-icon">🏠</span> 工作台</div>
+      <div class="nav-item" onclick="showPage('orders')" id="nav-orders"><span class="nav-icon">📋</span> 订单管理</div>
+      <div class="nav-item" onclick="showPage('customers')" id="nav-customers"><span class="nav-icon">👥</span> 客户管理</div>
+      <div class="nav-item" onclick="showPage('analytics')" id="nav-analytics"><span class="nav-icon">📈</span> 数据分析</div>
+      <div class="nav-section admin-only">系统管理</div>
+      <div class="nav-item admin-only" onclick="showPage('users')" id="nav-users"><span class="nav-icon">🔑</span> 账号管理</div>
+      <div class="nav-item admin-only" onclick="showPage('config')" id="nav-config"><span class="nav-icon">⚙️</span> 基础配置</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info"><div class="user-name" id="userName">-</div><div class="user-role" id="userRoleDisplay">-</div></div>
+      <button class="logout-btn" onclick="doLogout()" title="退出登录">⏻</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">工作台</div><div class="page-subtitle" id="dashGreeting">欢迎回来</div></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="date" id="dashDateFrom" class="filter-select" onchange="loadDashboard()">
+          <span style="color:var(--text3);font-size:12px">至</span>
+          <input type="date" id="dashDateTo" class="filter-select" onchange="loadDashboard()">
+          <button class="btn btn-ghost btn-sm" onclick="resetDashDateRange()">本月</button>
+        </div>
+      </div>
+      <div class="reminder-banner" id="reminderBanner"><div class="reminder-banner-title">⏰ 会员到期提醒</div><div id="reminderList"></div></div>
+      <div class="stat-grid">
+        <div class="stat-card blue"><div class="stat-label">本期总收入</div><div class="stat-value" id="statRevenue">-</div><div class="stat-change">所选时间范围</div></div>
+        <div class="stat-card purple"><div class="stat-label">本期订单数</div><div class="stat-value" id="statOrders">-</div><div class="stat-change">所选时间范围</div></div>
+        <div class="stat-card green"><div class="stat-label">活跃会员</div><div class="stat-value" id="statMembers">-</div><div class="stat-change">当前有效会员</div></div>
+        <div class="stat-card orange"><div class="stat-label">本期新客户</div><div class="stat-value" id="statNewCustomers">-</div><div class="stat-change">所选时间范围</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">📈 收入趋势</div><div class="chart-container"><canvas id="revenueChart"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">📊 订单类型分布</div><div class="chart-container"><canvas id="orderTypeChart"></canvas></div></div>
+      </div>
+      <div class="card"><div class="chart-title">最近订单</div><div class="table-wrap"><table><thead><tr><th>订单号</th><th>客户编号</th><th>产品</th><th>金额</th><th>类型</th><th>销售号</th><th>时间</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div></div>
+    </div>
+    <div class="page" id="page-orders">
+      <div class="page-header"><div><div class="page-title">订单管理</div><div class="page-subtitle">管理所有销售订单</div></div><button class="btn btn-primary btn-sm" onclick="openOrderModal()">＋ 新建订单</button></div>
+      <div class="card">
+        <div class="filters">
+          <input type="text" class="search-input" placeholder="🔍 搜索订单号、客户编号..." id="orderSearch" oninput="filterOrders()">
+          <select class="filter-select" id="filterOrderProduct" onchange="filterOrders()"><option value="">全部产品</option></select>
+          <select class="filter-select" id="filterOrderPackage" onchange="filterOrders()"><option value="">全部套餐</option></select>
+          <select class="filter-select" id="filterOrderSales" onchange="filterOrders()"><option value="">全部销售号</option></select>
+          <select class="filter-select" id="filterOrderType" onchange="filterOrders()"><option value="">全部类型</option><option>新购</option><option>复购</option><option>续费</option><option>升级</option><option>补差价</option></select>
+          <select class="filter-select" id="filterOrderStatus" onchange="filterOrders()"><option value="">全部状态</option><option>已完成</option><option>进行中</option><option>已退款</option></select>
+          <input type="date" id="filterOrderFrom" class="date-input" onchange="filterOrders()">
+          <input type="date" id="filterOrderTo" class="date-input" onchange="filterOrders()">
+          <button class="btn btn-ghost btn-sm" onclick="clearOrderFilters()">清除筛选</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>订单号</th><th>客户编号</th><th>下单时间</th><th>产品</th><th>套餐</th><th>金额</th><th>实收</th><th>类型</th><th>状态</th><th>付款</th><th>销售号</th><th>操作</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+        <div class="pagination" id="ordersPagination"></div>
+      </div>
+    </div>
+    <div class="page" id="page-customers">
+      <div class="page-header"><div><div class="page-title">客户管理</div><div class="page-subtitle">管理客户信息与会员状态</div></div><button class="btn btn-primary btn-sm" onclick="openCustomerModal()">＋ 新建客户</button></div>
+      <div class="card">
+        <div class="filters">
+          <input type="text" class="search-input" placeholder="🔍 搜索客户编号..." id="customerSearch" oninput="filterCustomers()">
+          <select class="filter-select" id="filterMemberStatus" onchange="filterCustomers()"><option value="">全部客户</option><option value="member">会员</option><option value="non-member">非会员</option><option value="expiring">即将到期</option><option value="expired">已过期</option></select>
+          <select class="filter-select" id="filterMemberPackage" onchange="filterCustomers()"><option value="">全部套餐</option></select>
+          <input type="date" id="filterExpireFrom" class="date-input" onchange="filterCustomers()">
+          <input type="date" id="filterExpireTo" class="date-input" onchange="filterCustomers()">
+          <button class="btn btn-ghost btn-sm" onclick="clearCustomerFilters()">清除筛选</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>客户编号</th><th>状态</th><th>套餐</th><th>到期时间</th><th>积分</th><th>标签</th><th>来源销售</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="customersBody"></tbody></table></div>
+        <div class="pagination" id="customersPagination"></div>
+      </div>
+    </div>
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div><div class="page-title">数据分析</div><div class="page-subtitle">深度洞察业务数据</div></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="date" id="analyticsFrom" class="filter-select" onchange="loadAnalytics()">
+          <span style="color:var(--text3);font-size:12px">至</span>
+          <input type="date" id="analyticsTo" class="filter-select" onchange="loadAnalytics()">
+          <button class="btn btn-ghost btn-sm" onclick="setAnalyticsRange('month')">本月</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAnalyticsRange('quarter')">本季</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAnalyticsRange('year')">本年</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card blue"><div class="stat-label">续订率</div><div class="stat-value" id="aRenewalRate">-</div><div class="stat-change">到期会员中续费比例</div></div>
+        <div class="stat-card purple"><div class="stat-label">复购率</div><div class="stat-value" id="aRepurchaseRate">-</div><div class="stat-change">有二次下单的客户比例</div></div>
+        <div class="stat-card green"><div class="stat-label">平均客单价</div><div class="stat-value" id="aAvgOrder">-</div><div class="stat-change">所选时间范围</div></div>
+        <div class="stat-card orange"><div class="stat-label">总收入</div><div class="stat-value" id="aTotalRevenue">-</div><div class="stat-change">所选时间范围</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">📊 销售号业绩对比</div><div class="chart-container"><canvas id="salesNoChart"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">🥧 套餐分布</div><div class="chart-container"><canvas id="packageChart"></canvas></div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">📈 月度收入趋势</div><div class="chart-container"><canvas id="monthlyChart"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">🔄 订单类型分布</div><div class="chart-container"><canvas id="orderTypeChart2"></canvas></div></div>
+      </div>
+      <div class="card"><div class="chart-title">🏆 高价值客户 TOP 10</div><div class="table-wrap"><table><thead><tr><th>排名</th><th>客户编号</th><th>总消费</th><th>订单数</th><th>平均客单</th><th>最近下单</th></tr></thead><tbody id="topCustomersBody"></tbody></table></div></div>
+    </div>
+    <div class="page" id="page-users">
+      <div class="page-header"><div><div class="page-title">账号管理</div><div class="page-subtitle">管理销售账号</div></div><button class="btn btn-primary btn-sm" onclick="openUserModal()">＋ 新建账号</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="usersBody"></tbody></table></div></div>
+    </div>
+    <div class="page" id="page-config">
+      <div class="page-header"><div><div class="page-title">基础配置</div><div class="page-subtitle">管理产品、套餐、销售号</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+        <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div class="chart-title" style="margin-bottom:0">📦 产品列表</div><button class="btn btn-accent btn-sm" onclick="openAddConfig('product')">＋ 添加</button></div><div id="configProducts"></div></div>
+        <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div class="chart-title" style="margin-bottom:0">🎁 套餐列表</div><button class="btn btn-accent btn-sm" onclick="openAddConfig('package')">＋ 添加</button></div><div id="configPackages"></div></div>
+        <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div class="chart-title" style="margin-bottom:0">🏷️ 销售号列表</div><button class="btn btn-accent btn-sm" onclick="openAddConfig('sales_no')">＋ 添加</button></div><div id="configSalesNos"></div></div>
+      </div>
+      <div class="card" style="margin-top:20px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div class="chart-title" style="margin-bottom:0">⏰ 到期提醒规则</div><button class="btn btn-accent btn-sm" onclick="openAddReminder()">＋ 添加规则</button></div><div id="reminderRules"></div></div>
+    </div>
+  </div>
+</div>
+<!-- MODALS -->
+<div class="modal-overlay" id="orderModal"><div class="modal"><div class="modal-header"><div class="modal-title" id="orderModalTitle">新建订单</div><button class="modal-close" onclick="closeModal('orderModal')">×</button></div><div class="modal-body"><input type="hidden" id="editOrderId"><div class="form-row"><div class="form-group"><label>客户编号 *</label><input type="text" id="oCustomerNo"></div><div class="form-group"><label>下单时间 *</label><input type="datetime-local" id="oOrderTime"></div></div><div class="form-row"><div class="form-group"><label>产品 *</label><select id="oProduct"></select></div><div class="form-group"><label>套餐</label><select id="oPackage"></select></div></div><div class="form-row"><div class="form-group"><label>金额 *</label><input type="number" id="oAmount" step="0.01"></div><div class="form-group"><label>实收金额</label><input type="number" id="oActualAmount" step="0.01"></div></div><div class="form-row"><div class="form-group"><label>订单类型 *</label><select id="oOrderType"><option>新购</option><option>复购</option><option>续费</option><option>升级</option><option>补差价</option></select></div><div class="form-group"><label>销售号 *</label><select id="oSalesNo"></select></div></div><div class="form-row"><div class="form-group"><label>订单状态</label><select id="oOrderStatus"><option>已完成</option><option>进行中</option><option>已退款</option></select></div><div class="form-group"><label>付款状态</label><select id="oPaymentStatus"><option>已付</option><option>部分付</option><option>未付</option></select></div></div><div class="form-group"><label>备注</label><textarea id="oNotes" rows="2"></textarea></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('orderModal')">取消</button><button class="btn btn-primary" onclick="saveOrder()" style="width:auto;padding:10px 24px">保存</button></div></div></div>
+<div class="modal-overlay" id="customerModal"><div class="modal"><div class="modal-header"><div class="modal-title" id="customerModalTitle">新建客户</div><button class="modal-close" onclick="closeModal('customerModal')">×</button></div><div class="modal-body"><input type="hidden" id="editCustomerId"><div class="form-row"><div class="form-group"><label>客户编号 *</label><input type="text" id="cCustomerNo"></div><div class="form-group"><label>是否会员</label><select id="cIsMember" onchange="toggleMemberFields()"><option value="false">非会员</option><option value="true">会员</option></select></div></div><div id="memberFields" style="display:none"><div class="form-row"><div class="form-group"><label>会员套餐</label><select id="cMemberPackage"></select></div><div class="form-group"><label>开始时间</label><input type="date" id="cMemberStart"></div></div><div class="form-row"><div class="form-group"><label>到期时间</label><input type="date" id="cMemberEnd"></div><div class="form-group"></div></div></div><div class="form-row"><div class="form-group"><label>来源销售号</label><select id="cSourceSales"><option value="">无</option></select></div><div class="form-group"><label>标签（逗号分隔）</label><input type="text" id="cTags"></div></div><div class="form-group"><label>备注</label><textarea id="cNotes" rows="2"></textarea></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('customerModal')">取消</button><button class="btn btn-primary" onclick="saveCustomer()" style="width:auto;padding:10px 24px">保存</button></div></div></div>
+<div class="modal-overlay" id="customerDetailModal"><div class="modal" style="width:680px"><div class="modal-header"><div class="modal-title" id="detailCustomerNo">客户详情</div><button class="modal-close" onclick="closeModal('customerDetailModal')">×</button></div><div class="modal-body"><div class="tabs"><button class="tab active" onclick="switchDetailTab('info')">基本信息</button><button class="tab" onclick="switchDetailTab('orders')">订单记录</button><button class="tab" onclick="switchDetailTab('points')">积分记录</button></div><div id="detailTabInfo"><div id="customerDetailInfo"></div></div><div id="detailTabOrders" style="display:none"><div class="table-wrap"><table><thead><tr><th>订单号</th><th>时间</th><th>产品</th><th>金额</th><th>类型</th><th>状态</th></tr></thead><tbody id="customerOrdersBody"></tbody></table></div></div><div id="detailTabPoints" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:14px;color:var(--text2)">当前积分: <span id="currentPoints" style="color:var(--accent);font-weight:700">0</span></div><button class="btn btn-accent btn-sm" onclick="openPointsModal()">调整积分</button></div><div id="pointsLogList"></div></div></div></div></div>
+<div class="modal-overlay" id="pointsModal"><div class="modal" style="width:380px"><div class="modal-header"><div class="modal-title">调整积分</div><button class="modal-close" onclick="closeModal('pointsModal')">×</button></div><div class="modal-body"><div class="form-group"><label>调整类型</label><select id="pointsType"><option value="add">增加积分</option><option value="sub">减少积分</option></select></div><div class="form-group"><label>数量</label><input type="number" id="pointsAmount" min="1"></div><div class="form-group"><label>原因</label><input type="text" id="pointsReason"></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('pointsModal')">取消</button><button class="btn btn-primary" onclick="savePoints()" style="width:auto;padding:10px 24px">确认</button></div></div></div>
+<div class="modal-overlay" id="userModal"><div class="modal" style="width:420px"><div class="modal-header"><div class="modal-title" id="userModalTitle">新建账号</div><button class="modal-close" onclick="closeModal('userModal')">×</button></div><div class="modal-body"><input type="hidden" id="editUserId"><div class="form-group"><label>用户名 *</label><input type="text" id="uUsername"></div><div class="form-group"><label>显示名称</label><input type="text" id="uDisplayName"></div><div class="form-group"><label>密码 *</label><input type="password" id="uPassword"></div><div class="form-group"><label>角色</label><select id="uRole"><option value="sales">销售</option><option value="admin">管理员</option></select></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('userModal')">取消</button><button class="btn btn-primary" onclick="saveUser()" style="width:auto;padding:10px 24px">保存</button></div></div></div>
+<div class="modal-overlay" id="configModal"><div class="modal" style="width:360px"><div class="modal-header"><div class="modal-title" id="configModalTitle">添加配置项</div><button class="modal-close" onclick="closeModal('configModal')">×</button></div><div class="modal-body"><input type="hidden" id="configType"><div class="form-group"><label>名称 *</label><input type="text" id="configName"></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('configModal')">取消</button><button class="btn btn-primary" onclick="saveConfig()" style="width:auto;padding:10px 24px">保存</button></div></div></div>
+<div class="modal-overlay" id="reminderModal"><div class="modal" style="width:360px"><div class="modal-header"><div class="modal-title">添加提醒规则</div><button class="modal-close" onclick="closeModal('reminderModal')">×</button></div><div class="modal-body"><div class="form-group"><label>到期前多少天提醒</label><input type="number" id="reminderDays" min="1"></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('reminderModal')">取消</button><button class="btn btn-primary" onclick="saveReminderRule()" style="width:auto;padding:10px 24px">保存</button></div></div></div>
+<script>
+const SUPABASE_URL = 'https://xwhmqdwicdobdyacllhe.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3aG1xZHdpY2RvYmR5YWNsbGhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NzczODUsImV4cCI6MjA4NzA1MzM4NX0.bDueoTUsk-Q2CfI_zCPHwlMILaPmLlPpPnxO8J_k9g4';
+let currentUser=null,configCache={products:[],packages:[],salesNos:[]},chartInstances={},currentDetailCustomer=null;
+async function api(path,method='GET',body=null){const opts={method,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':method==='POST'?'return=representation':method==='PATCH'?'return=representation':''}};if(body)opts.body=JSON.stringify(body);const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,opts);if(!res.ok){const err=await res.json();throw new Error(err.message||'API Error')}const text=await res.text();return text?JSON.parse(text):[]}
+async function doLogin(){const username=document.getElementById('loginUsername').value.trim();const password=document.getElementById('loginPassword').value;const errEl=document.getElementById('loginError');errEl.textContent='';if(!username||!password){errEl.textContent='请输入用户名和密码';return}try{const users=await api(`users?username=eq.${encodeURIComponent(username)}&password=eq.${encodeURIComponent(password)}&select=*`);if(users.length===0){errEl.textContent='用户名或密码错误';return}currentUser=users[0];localStorage.setItem('crm_user',JSON.stringify(currentUser));initApp()}catch(e){errEl.textContent='登录失败: '+e.message}}
+function doLogout(){currentUser=null;localStorage.removeItem('crm_user');document.getElementById('app').style.display='none';document.getElementById('loginPage').style.display='flex';Object.values(chartInstances).forEach(c=>{try{c.destroy()}catch(e){}});chartInstances={}}
+function initApp(){document.getElementById('loginPage').style.display='none';document.getElementById('app').style.display='block';document.getElementById('userAvatar').textContent=(currentUser.display_name||currentUser.username)[0].toUpperCase();document.getElementById('userName').textContent=currentUser.display_name||currentUser.username;document.getElementById('userRoleDisplay').textContent=currentUser.role==='admin'?'管理员':'销售';if(currentUser.role==='admin')document.querySelectorAll('.admin-only').forEach(el=>el.style.display='');loadConfig().then(()=>showPage('dashboard'))}
+function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');const navEl=document.getElementById('nav-'+page);if(navEl)navEl.classList.add('active');if(page==='dashboard')loadDashboard();else if(page==='orders')loadOrders();else if(page==='customers')loadCustomers();else if(page==='analytics')loadAnalytics();else if(page==='users')loadUsers();else if(page==='config')loadConfigPage()}
+async function loadConfig(){const items=await api('config_items?is_active=eq.true&select=*');configCache.products=items.filter(i=>i.type==='product');configCache.packages=items.filter(i=>i.type==='package');configCache.salesNos=items.filter(i=>i.type==='sales_no');updateFilterDropdowns()}
+function updateFilterDropdowns(){const selects={filterOrderProduct:configCache.products,filterOrderPackage:configCache.packages,filterOrderSales:configCache.salesNos,filterMemberPackage:configCache.packages};for(const[id,items]of Object.entries(selects)){const el=document.getElementById(id);if(!el)continue;const first=el.options[0].text;el.innerHTML=`<option value="">${first}</option>`;items.forEach(i=>{const opt=document.createElement('option');opt.value=i.name;opt.textContent=i.name;el.appendChild(opt)})}fillSelect('oProduct',configCache.products,'选择产品');fillSelect('oPackage',configCache.packages,'选择套餐',true);fillSelect('oSalesNo',configCache.salesNos,'选择销售号');fillSelect('cMemberPackage',configCache.packages,'选择套餐');fillSelect('cSourceSales',configCache.salesNos,'无',true)}
+function fillSelect(id,items,placeholder,allowEmpty=false){const el=document.getElementById(id);if(!el)return;el.innerHTML=allowEmpty?`<option value="">${placeholder}`:'';if(!allowEmpty&&placeholder){const opt=document.createElement('option');opt.value='';opt.textContent=placeholder;opt.disabled=true;el.appendChild(opt)}items.forEach(i=>{const opt=document.createElement('option');opt.value=i.name;opt.textContent=i.name;el.appendChild(opt)})}
+function getDefaultDateRange(){const now=new Date();return{from:new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0],to:now.toISOString().split('T')[0]}}
+function resetDashDateRange(){const r=getDefaultDateRange();document.getElementById('dashDateFrom').value=r.from;document.getElementById('dashDateTo').value=r.to;loadDashboard()}
+async function loadDashboard(){const fromEl=document.getElementById('dashDateFrom');const toEl=document.getElementById('dashDateTo');if(!fromEl.value||!toEl.value){const r=getDefaultDateRange();fromEl.value=r.from;toEl.value=r.to}const from=fromEl.value;const to=toEl.value+'T23:59:59';const h=new Date().getHours();const g=h<9?0:h<12?1:h<18?2:3;document.getElementById('dashGreeting').textContent=['早上好','上午好','下午好','晚上好'][g]+'，'+(currentUser.display_name||currentUser.username)+'！';loadReminders();const ordersQuery=currentUser.role==='admin'?`orders?order_time=gte.${from}&order_time=lte.${encodeURIComponent(to)}&select=*`:`orders?order_time=gte.${from}&order_time=lte.${encodeURIComponent(to)}&created_by=eq.${currentUser.id}&select=*`;try{const[orders,members,allCustomers]=await Promise.all([api(ordersQuery),api('customers?is_member=eq.true&member_end=gte.'+new Date().toISOString().split('T')[0]+'&select=*'),api(`customers?created_at=gte.${from}&created_at=lte.${encodeURIComponent(to)}&select=id`)]);const revenue=orders.reduce((s,o)=>s+parseFloat(o.actual_amount||o.amount||0),0);document.getElementById('statRevenue').textContent='¥'+revenue.toFixed(0);document.getElementById('statOrders').textContent=orders.length;document.getElementById('statMembers').textContent=members.length;document.getElementById('statNewCustomers').textContent=allCustomers.length;const recent=[...orders].sort((a,b)=>new Date(b.order_time)-new Date(a.order_time)).slice(0,10);document.getElementById('recentOrdersBody').innerHTML=recent.length===0?`<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:32px">暂无订单</td></tr>`:recent.map(o=>`<tr><td class="mono" style="font-size:12px">${o.order_no}</td><td class="mono">${o.customer_no}</td><td>${o.product}${o.package?' / '+o.package:''}</td><td style="color:var(--accent3)">¥${parseFloat(o.actual_amount||o.amount).toFixed(2)}</td><td><span class="badge ${orderTypeBadge(o.order_type)}">${o.order_type}</span></td><td>${o.sales_no}</td><td style="color:var(--text3);font-size:12px">${formatDate(o.order_time)}</td></tr>`).join('');drawRevenueChart(orders,from,to);drawOrderTypeChart(orders,'orderTypeChart')}catch(e){console.error(e)}}
+async function loadReminders(){try{const rules=await api('reminder_rules?is_active=eq.true&select=*');if(rules.length===0)return;const maxDays=Math.max(...rules.map(r=>r.days_before));const futureDate=new Date();futureDate.setDate(futureDate.getDate()+maxDays);const today=new Date().toISOString().split('T')[0];const future=futureDate.toISOString().split('T')[0];const members=await api(`customers?is_member=eq.true&member_end=gte.${today}&member_end=lte.${future}&select=*`);const reminders=[];members.forEach(m=>{const daysLeft=Math.ceil((new Date(m.member_end)-new Date())/86400000);rules.forEach(r=>{if(daysLeft<=r.days_before)reminders.push({customer:m.customer_no,days:daysLeft,end:m.member_end,package:m.member_package})})});const banner=document.getElementById('reminderBanner');if(reminders.length>0){banner.classList.add('show');const deduped=[...new Map(reminders.map(r=>[r.customer,r])).values()];document.getElementById('reminderList').innerHTML=deduped.map(r=>`<div class="reminder-item"><span>📌 客户 <strong>${r.customer}</strong></span><span>套餐: ${r.package||'-'}</span><span>到期: ${r.end}</span><span style="color:${r.days<=7?'var(--danger)':'var(--warning)'}">还剩 ${r.days} 天</span></div>`).join('')}else banner.classList.remove('show')}catch(e){}}
+function drawRevenueChart(orders,from,to){const ctx=document.getElementById('revenueChart');if(!ctx)return;if(chartInstances.revenue)chartInstances.revenue.destroy();const days={};const d=new Date(from);const end=new Date(to);while(d<=end){days[d.toISOString().split('T')[0]]=0;d.setDate(d.getDate()+1)}orders.forEach(o=>{const day=o.order_time.split('T')[0];if(days[day]!==undefined)days[day]+=parseFloat(o.actual_amount||o.amount||0)});chartInstances.revenue=new Chart(ctx,{type:'line',data:{labels:Object.keys(days).map(d=>d.slice(5)),datasets:[{data:Object.values(days),borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#4f8ef7'}]},options:chartOptions()})}
+function drawOrderTypeChart(orders,canvasId){const ctx=document.getElementById(canvasId);if(!ctx)return;if(chartInstances[canvasId])chartInstances[canvasId].destroy();const types={};orders.forEach(o=>{types[o.order_type]=(types[o.order_type]||0)+1});chartInstances[canvasId]=new Chart(ctx,{type:'doughnut',data:{labels:Object.keys(types),datasets:[{data:Object.values(types),backgroundColor:['#4f8ef7','#7c5cfc','#00d4aa','#f7a94f','#f74f6a'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#8892a4',font:{size:12}}}}}})}
+function chartOptions(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(42,51,71,0.5)'},ticks:{color:'#8892a4',font:{size:11}}},y:{grid:{color:'rgba(42,51,71,0.5)'},ticks:{color:'#8892a4',font:{size:11},callback:v=>'¥'+v}}}}}
+let allOrders=[],filteredOrders=[],ordersPage=1,allCustomers=[],filteredCustomers=[],customersPage=1;
+const PAGE_SIZE=20;
+async function loadOrders(){document.getElementById('ordersBody').innerHTML='<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--text3)">加载中...</td></tr>';try{let q='orders?select=*&order=order_time.desc';if(currentUser.role!=='admin')q+=`&created_by=eq.${currentUser.id}`;allOrders=await api(q);filteredOrders=[...allOrders];ordersPage=1;renderOrders()}catch(e){document.getElementById('ordersBody').innerHTML=`<tr><td colspan="12" style="color:var(--danger);text-align:center;padding:20px">加载失败: ${e.message}</td></tr>`}}
+function filterOrders(){const search=document.getElementById('orderSearch').value.toLowerCase();const product=document.getElementById('filterOrderProduct').value;const pkg=document.getElementById('filterOrderPackage').value;const sales=document.getElementById('filterOrderSales').value;const type=document.getElementById('filterOrderType').value;const status=document.getElementById('filterOrderStatus').value;const from=document.getElementById('filterOrderFrom').value;const to=document.getElementById('filterOrderTo').value;filteredOrders=allOrders.filter(o=>{if(search&&!o.order_no.toLowerCase().includes(search)&&!o.customer_no.toLowerCase().includes(search))return false;if(product&&o.product!==product)return false;if(pkg&&o.package!==pkg)return false;if(sales&&o.sales_no!==sales)return false;if(type&&o.order_type!==type)return false;if(status&&o.order_status!==status)return false;if(from&&o.order_time.split('T')[0]<from)return false;if(to&&o.order_time.split('T')[0]>to)return false;return true});ordersPage=1;renderOrders()}
+function clearOrderFilters(){['orderSearch','filterOrderProduct','filterOrderPackage','filterOrderSales','filterOrderType','filterOrderStatus','filterOrderFrom','filterOrderTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});filterOrders()}
+function renderOrders(){const start=(ordersPage-1)*PAGE_SIZE;const pageOrders=filteredOrders.slice(start,start+PAGE_SIZE);const tbody=document.getElementById('ordersBody');if(pageOrders.length===0){tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--text3);padding:32px">暂无订单</td></tr>`}else{tbody.innerHTML=pageOrders.map(o=>`<tr><td class="mono" style="font-size:12px">${o.order_no}</td><td class="mono">${o.customer_no}</td><td style="color:var(--text3);font-size:12px">${formatDate(o.order_time)}</td><td>${o.product}</td><td>${o.package||'-'}</td><td style="color:var(--accent3)">¥${parseFloat(o.amount).toFixed(2)}</td><td style="color:var(--success)">¥${parseFloat(o.actual_amount||o.amount).toFixed(2)}</td><td><span class="badge ${orderTypeBadge(o.order_type)}">${o.order_type}</span></td><td><span class="badge ${statusBadge(o.order_status)}">${o.order_status}</span></td><td><span class="badge ${payBadge(o.payment_status)}">${o.payment_status}</span></td><td>${o.sales_no}</td><td style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openOrderModal('${o.id}')">编辑</button>${currentUser.role==='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">删除</button>`:''}</td></tr>`).join('')}renderPagination('ordersPagination',filteredOrders.length,ordersPage,(p)=>{ordersPage=p;renderOrders()})}
+async function openOrderModal(id=null){await loadConfig();document.getElementById('editOrderId').value=id||'';document.getElementById('orderModalTitle').textContent=id?'编辑订单':'新建订单';if(id){const o=allOrders.find(x=>x.id===id);if(o){document.getElementById('oCustomerNo').value=o.customer_no;document.getElementById('oOrderTime').value=o.order_time.slice(0,16);document.getElementById('oProduct').value=o.product;document.getElementById('oPackage').value=o.package||'';document.getElementById('oAmount').value=o.amount;document.getElementById('oActualAmount').value=o.actual_amount||'';document.getElementById('oOrderType').value=o.order_type;document.getElementById('oSalesNo').value=o.sales_no;document.getElementById('oOrderStatus').value=o.order_status;document.getElementById('oPaymentStatus').value=o.payment_status;document.getElementById('oNotes').value=o.notes||''}}else{document.getElementById('oCustomerNo').value='';document.getElementById('oOrderTime').value=new Date().toISOString().slice(0,16);document.getElementById('oProduct').value='';document.getElementById('oPackage').value='';document.getElementById('oAmount').value='';document.getElementById('oActualAmount').value='';document.getElementById('oOrderType').value='新购';document.getElementById('oSalesNo').value='';document.getElementById('oOrderStatus').value='已完成';document.getElementById('oPaymentStatus').value='已付';document.getElementById('oNotes').value=''}openModal('orderModal')}
+async function saveOrder(){const id=document.getElementById('editOrderId').value;const customerNo=document.getElementById('oCustomerNo').value.trim();const product=document.getElementById('oProduct').value;const amount=document.getElementById('oAmount').value;const salesNo=document.getElementById('oSalesNo').value;const orderTime=document.getElementById('oOrderTime').value;if(!customerNo||!product||!amount||!salesNo||!orderTime){alert('请填写必填字段');return}const customers=await api(`customers?customer_no=eq.${encodeURIComponent(customerNo)}&select=id`);if(customers.length===0){alert('客户编号不存在，请先创建该客户');return}const data={customer_no:customerNo,order_time:new Date(orderTime).toISOString(),product,package:document.getElementById('oPackage').value||null,amount:parseFloat(amount),actual_amount:document.getElementById('oActualAmount').value?parseFloat(document.getElementById('oActualAmount').value):parseFloat(amount),order_type:document.getElementById('oOrderType').value,sales_no:salesNo,order_status:document.getElementById('oOrderStatus').value,payment_status:document.getElementById('oPaymentStatus').value,notes:document.getElementById('oNotes').value||null,created_by:currentUser.id};try{if(id){await api(`orders?id=eq.${id}`,'PATCH',data)}else{data.order_no='ORD'+Date.now();await api('orders','POST',data)}closeModal('orderModal');loadOrders()}catch(e){alert('保存失败: '+e.message)}}
+async function deleteOrder(id){if(!confirm('确定删除？'))return;try{await api(`orders?id=eq.${id}`,'DELETE');loadOrders()}catch(e){alert('删除失败: '+e.message)}}
+async function loadCustomers(){document.getElementById('customersBody').innerHTML='<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3)">加载中...</td></tr>';try{allCustomers=await api('customers?select=*&order=created_at.desc');filteredCustomers=[...allCustomers];customersPage=1;renderCustomers()}catch(e){}}
+function filterCustomers(){const search=document.getElementById('customerSearch').value.toLowerCase();const memberStatus=document.getElementById('filterMemberStatus').value;const pkg=document.getElementById('filterMemberPackage').value;const expFrom=document.getElementById('filterExpireFrom').value;const expTo=document.getElementById('filterExpireTo').value;const today=new Date().toISOString().split('T')[0];const soon=new Date();soon.setDate(soon.getDate()+30);const soonStr=soon.toISOString().split('T')[0];filteredCustomers=allCustomers.filter(c=>{if(search&&!c.customer_no.toLowerCase().includes(search))return false;if(memberStatus==='member'&&(!c.is_member||c.member_end<today))return false;if(memberStatus==='non-member'&&c.is_member)return false;if(memberStatus==='expiring'&&(!c.is_member||c.member_end<today||c.member_end>soonStr))return false;if(memberStatus==='expired'&&(!c.is_member||c.member_end>=today))return false;if(pkg&&c.member_package!==pkg)return false;if(expFrom&&c.member_end&&c.member_end<expFrom)return false;if(expTo&&c.member_end&&c.member_end>expTo)return false;return true});customersPage=1;renderCustomers()}
+function clearCustomerFilters(){['customerSearch','filterMemberStatus','filterMemberPackage','filterExpireFrom','filterExpireTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});filterCustomers()}
+function renderCustomers(){const start=(customersPage-1)*PAGE_SIZE;const page=filteredCustomers.slice(start,start+PAGE_SIZE);const tbody=document.getElementById('customersBody');const today=new Date().toISOString().split('T')[0];if(page.length===0){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:32px">暂无客户</td></tr>`}else{tbody.innerHTML=page.map(c=>{const isExpired=c.is_member&&c.member_end&&c.member_end<today;const isExpiring=c.is_member&&c.member_end&&!isExpired&&daysUntil(c.member_end)<=30;return`<tr><td class="mono" style="cursor:pointer;color:var(--accent)" onclick="openCustomerDetail('${c.id}')">${c.customer_no}</td><td>${c.is_member?(isExpired?'<span class="badge badge-red">已过期</span>':isExpiring?'<span class="badge badge-orange">即将到期</span>':'<span class="badge badge-green">会员</span>'):'<span class="badge badge-gray">非会员</span>'}</td><td>${c.member_package||'-'}</td><td style="font-size:12px;${isExpired?'color:var(--danger)':isExpiring?'color:var(--warning)':''}">${c.member_end||'-'}</td><td style="color:var(--accent);font-family:'JetBrains Mono',monospace">${c.points||0}</td><td>${(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</td><td>${c.source_sales_no||'-'}</td><td style="font-size:12px;color:var(--text3)">${formatDate(c.created_at)}</td><td style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openCustomerDetail('${c.id}')">详情</button><button class="btn btn-accent btn-sm" onclick="openCustomerModal('${c.id}')">编辑</button>${currentUser.role==='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">删除</button>`:''}</td></tr>`}).join('')}renderPagination('customersPagination',filteredCustomers.length,customersPage,(p)=>{customersPage=p;renderCustomers()})}
+async function openCustomerModal(id=null){await loadConfig();document.getElementById('editCustomerId').value=id||'';document.getElementById('customerModalTitle').textContent=id?'编辑客户':'新建客户';fillSelect('cSourceSales',configCache.salesNos,'无',true);if(id){const c=allCustomers.find(x=>x.id===id);if(c){document.getElementById('cCustomerNo').value=c.customer_no;document.getElementById('cIsMember').value=c.is_member?'true':'false';document.getElementById('cMemberPackage').value=c.member_package||'';document.getElementById('cMemberStart').value=c.member_start||'';document.getElementById('cMemberEnd').value=c.member_end||'';document.getElementById('cSourceSales').value=c.source_sales_no||'';document.getElementById('cTags').value=(c.tags||[]).join(', ');document.getElementById('cNotes').value=c.notes||'';toggleMemberFields()}}else{document.getElementById('cCustomerNo').value='';document.getElementById('cIsMember').value='false';document.getElementById('cMemberPackage').value='';document.getElementById('cMemberStart').value='';document.getElementById('cMemberEnd').value='';document.getElementById('cSourceSales').value='';document.getElementById('cTags').value='';document.getElementById('cNotes').value='';toggleMemberFields()}openModal('customerModal')}
+function toggleMemberFields(){document.getElementById('memberFields').style.display=document.getElementById('cIsMember').value==='true'?'':'none'}
+async function saveCustomer(){const id=document.getElementById('editCustomerId').value;const customerNo=document.getElementById('cCustomerNo').value.trim();if(!customerNo){alert('请输入客户编号');return}const isMember=document.getElementById('cIsMember').value==='true';const tags=document.getElementById('cTags').value?document.getElementById('cTags').value.split(',').map(t=>t.trim()).filter(Boolean):[];const data={customer_no:customerNo,is_member:isMember,member_package:isMember?document.getElementById('cMemberPackage').value||null:null,member_start:isMember?document.getElementById('cMemberStart').value||null:null,member_end:isMember?document.getElementById('cMemberEnd').value||null:null,source_sales_no:document.getElementById('cSourceSales').value||null,tags:tags.length>0?tags:null,notes:document.getElementById('cNotes').value||null,updated_at:new Date().toISOString()};try{if(id){await api(`customers?id=eq.${id}`,'PATCH',data)}else{await api('customers','POST',data)}closeModal('customerModal');loadCustomers()}catch(e){alert('保存失败: '+e.message)}}
+async function deleteCustomer(id){if(!confirm('确定删除该客户？'))return;try{await api(`customers?id=eq.${id}`,'DELETE');loadCustomers()}catch(e){alert('删除失败: '+e.message)}}
+async function openCustomerDetail(id){const c=allCustomers.find(x=>x.id===id)||(await api(`customers?id=eq.${id}&select=*`))[0];currentDetailCustomer=c;document.getElementById('detailCustomerNo').textContent='客户: '+c.customer_no;const today=new Date().toISOString().split('T')[0];const isExpired=c.is_member&&c.member_end&&c.member_end<today;const daysLeft=c.member_end?daysUntil(c.member_end):null;document.getElementById('customerDetailInfo').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">客户编号</div><div class="mono" style="font-size:16px;font-weight:600">${c.customer_no}</div></div><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">会员状态</div><div>${c.is_member?(isExpired?'<span class="badge badge-red">已过期</span>':'<span class="badge badge-green">有效会员</span>'):'<span class="badge badge-gray">非会员</span>'}</div></div>${c.is_member?`<div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">会员套餐</div><div>${c.member_package||'-'}</div></div><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">到期时间</div><div style="color:${isExpired?'var(--danger)':daysLeft<=30?'var(--warning)':'var(--text)'}">${c.member_end||'-'} ${daysLeft!==null?(isExpired?'（已过期）':`（还剩${daysLeft}天）`):''}</div></div>`:''}<div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">积分</div><div style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700">${c.points||0}</div></div><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">来源销售</div><div>${c.source_sales_no||'-'}</div></div><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">标签</div><div>${(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')||'-'}</div></div><div><div style="font-size:12px;color:var(--text3);margin-bottom:4px">创建时间</div><div style="font-size:13px;color:var(--text2)">${formatDate(c.created_at)}</div></div>${c.notes?`<div style="grid-column:1/-1"><div style="font-size:12px;color:var(--text3);margin-bottom:4px">备注</div><div>${c.notes}</div></div>`:''}</div>`;document.getElementById('currentPoints').textContent=c.points||0;switchDetailTab('info');openModal('customerDetailModal');loadCustomerOrders(c.customer_no);loadPointsLog(c.customer_no)}
+async function loadCustomerOrders(customerNo){try{const orders=await api(`orders?customer_no=eq.${encodeURIComponent(customerNo)}&select=*&order=order_time.desc`);document.getElementById('customerOrdersBody').innerHTML=orders.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px">暂无订单</td></tr>`:orders.map(o=>`<tr><td class="mono" style="font-size:12px">${o.order_no}</td><td style="font-size:12px;color:var(--text3)">${formatDate(o.order_time)}</td><td>${o.product}${o.package?' / '+o.package:''}</td><td style="color:var(--accent3)">¥${parseFloat(o.actual_amount||o.amount).toFixed(2)}</td><td><span class="badge ${orderTypeBadge(o.order_type)}">${o.order_type}</span></td><td><span class="badge ${statusBadge(o.order_status)}">${o.order_status}</span></td></tr>`).join('')}catch(e){}}
+async function loadPointsLog(customerNo){try{const logs=await api(`points_log?customer_no=eq.${encodeURIComponent(customerNo)}&select=*&order=created_at.desc`);document.getElementById('pointsLogList').innerHTML=logs.length===0?'<div style="text-align:center;color:var(--text3);padding:20px">暂无积分记录</div>':logs.map(l=>`<div class="points-log-item"><div><div style="font-size:13px">${l.reason||'积分调整'}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${formatDate(l.created_at)}</div></div><div class="${l.change_amount>0?'points-change-pos':'points-change-neg'}">${l.change_amount>0?'+':''}${l.change_amount}</div></div>`).join('')}catch(e){}}
+function switchDetailTab(tab){document.querySelectorAll('#customerDetailModal .tab').forEach((t,i)=>{t.classList.toggle('active',['info','orders','points'][i]===tab)});document.getElementById('detailTabInfo').style.display=tab==='info'?'':'none';document.getElementById('detailTabOrders').style.display=tab==='orders'?'':'none';document.getElementById('detailTabPoints').style.display=tab==='points'?'':'none'}
+function openPointsModal(){document.getElementById('pointsAmount').value='';document.getElementById('pointsReason').value='';document.getElementById('pointsType').value='add';openModal('pointsModal')}
+async function savePoints(){const type=document.getElementById('pointsType').value;const amount=parseInt(document.getElementById('pointsAmount').value);const reason=document.getElementById('pointsReason').value;if(!amount||amount<=0){alert('请输入有效积分数量');return}const change=type==='add'?amount:-amount;const c=currentDetailCustomer;const newPoints=(c.points||0)+change;try{await api(`customers?id=eq.${c.id}`,'PATCH',{points:newPoints,updated_at:new Date().toISOString()});await api('points_log','POST',{customer_no:c.customer_no,change_amount:change,reason:reason||null,operated_by:currentUser.id});currentDetailCustomer.points=newPoints;document.getElementById('currentPoints').textContent=newPoints;closeModal('pointsModal');loadPointsLog(c.customer_no);const idx=allCustomers.findIndex(x=>x.id===c.id);if(idx>=0)allCustomers[idx].points=newPoints}catch(e){alert('操作失败: '+e.message)}}
+function setAnalyticsRange(range){const now=new Date();let from,to=now.toISOString().split('T')[0];if(range==='month'){from=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0]}else if(range==='quarter'){const q=Math.floor(now.getMonth()/3);from=new Date(now.getFullYear(),q*3,1).toISOString().split('T')[0]}else{from=new Date(now.getFullYear(),0,1).toISOString().split('T')[0]}document.getElementById('analyticsFrom').value=from;document.getElementById('analyticsTo').value=to;loadAnalytics()}
+async function loadAnalytics(){let from=document.getElementById('analyticsFrom').value;let to=document.getElementById('analyticsTo').value;if(!from||!to){setAnalyticsRange('year');return}const toFull=to+'T23:59:59';try{const[orders,allOrdersForRepurchase]=await Promise.all([api(`orders?order_time=gte.${from}&order_time=lte.${encodeURIComponent(toFull)}&select=*`),api('orders?select=customer_no,order_type')]);const revenue=orders.reduce((s,o)=>s+parseFloat(o.actual_amount||o.amount||0),0);document.getElementById('aTotalRevenue').textContent='¥'+revenue.toFixed(0);document.getElementById('aAvgOrder').textContent=orders.length?'¥'+(revenue/orders.length).toFixed(0):'-';const renewals=orders.filter(o=>o.order_type==='续费').length;const expiredInRange=await api(`customers?is_member=eq.true&member_end=gte.${from}&member_end=lte.${to}&select=*`);document.getElementById('aRenewalRate').textContent=expiredInRange.length?Math.round(renewals/expiredInRange.length*100)+'%':'-';const customerOrderCounts={};allOrdersForRepurchase.forEach(o=>{customerOrderCounts[o.customer_no]=(customerOrderCounts[o.customer_no]||0)+1});const totalCustomers=Object.keys(customerOrderCounts).length;const repurchased=Object.values(customerOrderCounts).filter(c=>c>=2).length;document.getElementById('aRepurchaseRate').textContent=totalCustomers?Math.round(repurchased/totalCustomers*100)+'%':'-';const salesData={};orders.forEach(o=>{salesData[o.sales_no]=(salesData[o.sales_no]||0)+parseFloat(o.actual_amount||o.amount||0)});drawBarChart('salesNoChart',Object.keys(salesData),Object.values(salesData));drawOrderTypeChart(orders,'orderTypeChart2');const pkgData={};orders.forEach(o=>{if(o.package)pkgData[o.package]=(pkgData[o.package]||0)+1});drawDoughnutChart('packageChart',Object.keys(pkgData),Object.values(pkgData));const monthlyData={};orders.forEach(o=>{const month=o.order_time.slice(0,7);monthlyData[month]=(monthlyData[month]||0)+parseFloat(o.actual_amount||o.amount||0)});const sortedMonths=Object.keys(monthlyData).sort();drawLineChart('monthlyChart',sortedMonths.map(m=>m.slice(5)+'月'),sortedMonths.map(m=>monthlyData[m]));const custRevenue={},custOrders={},custLastOrder={};orders.forEach(o=>{custRevenue[o.customer_no]=(custRevenue[o.customer_no]||0)+parseFloat(o.actual_amount||o.amount||0);custOrders[o.customer_no]=(custOrders[o.customer_no]||0)+1;if(!custLastOrder[o.customer_no]||o.order_time>custLastOrder[o.customer_no])custLastOrder[o.customer_no]=o.order_time});const top=Object.entries(custRevenue).sort((a,b)=>b[1]-a[1]).slice(0,10);document.getElementById('topCustomersBody').innerHTML=top.map(([no,rev],i)=>`<tr><td style="color:var(--text3);font-weight:600">${['🥇','🥈','🥉'][i]||(i+1)}</td><td class="mono" style="color:var(--accent)">${no}</td><td style="color:var(--accent3)">¥${rev.toFixed(2)}</td><td>${custOrders[no]}</td><td>¥${(rev/custOrders[no]).toFixed(2)}</td><td style="font-size:12px;color:var(--text3)">${formatDate(custLastOrder[no])}</td></tr>`).join('')}catch(e){console.error(e)}}
+function drawBarChart(id,labels,data){const ctx=document.getElementById(id);if(!ctx)return;if(chartInstances[id])chartInstances[id].destroy();chartInstances[id]=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:'rgba(79,142,247,0.7)',borderRadius:6}]},options:{...chartOptions(),plugins:{legend:{display:false}}}})}
+function drawLineChart(id,labels,data){const ctx=document.getElementById(id);if(!ctx)return;if(chartInstances[id])chartInstances[id].destroy();chartInstances[id]=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,0.08)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#00d4aa'}]},options:chartOptions()})}
+function drawDoughnutChart(id,labels,data){const ctx=document.getElementById(id);if(!ctx)return;if(chartInstances[id])chartInstances[id].destroy();chartInstances[id]=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:['#4f8ef7','#7c5cfc','#00d4aa','#f7a94f','#f74f6a','#4ff77a'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#8892a4',font:{size:12}}}}}})}
+async function loadUsers(){try{const users=await api('users?select=*&order=created_at.asc');document.getElementById('usersBody').innerHTML=users.map(u=>`<tr><td class="mono">${u.username}</td><td>${u.display_name||'-'}</td><td><span class="badge ${u.role==='admin'?'badge-purple':'badge-blue'}">${u.role==='admin'?'管理员':'销售'}</span></td><td style="font-size:12px;color:var(--text3)">${formatDate(u.created_at)}</td><td style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openUserModal('${u.id}')">编辑</button>${u.id!==currentUser.id?`<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">删除</button>`:''}</td></tr>`).join('')}catch(e){}}
+async function openUserModal(id=null){document.getElementById('editUserId').value=id||'';document.getElementById('userModalTitle').textContent=id?'编辑账号':'新建账号';if(id){const users=await api(`users?id=eq.${id}&select=*`);const u=users[0];document.getElementById('uUsername').value=u.username;document.getElementById('uDisplayName').value=u.display_name||'';document.getElementById('uPassword').value='';document.getElementById('uRole').value=u.role}else{document.getElementById('uUsername').value='';document.getElementById('uDisplayName').value='';document.getElementById('uPassword').value='';document.getElementById('uRole').value='sales'}openModal('userModal')}
+async function saveUser(){const id=document.getElementById('editUserId').value;const username=document.getElementById('uUsername').value.trim();const password=document.getElementById('uPassword').value;if(!username){alert('请输入用户名');return}if(!id&&!password){alert('新建账号请设置密码');return}const data={username,display_name:document.getElementById('uDisplayName').value||null,role:document.getElementById('uRole').value};if(password)data.password=password;try{if(id){await api(`users?id=eq.${id}`,'PATCH',data)}else{await api('users','POST',data)}closeModal('userModal');loadUsers()}catch(e){alert('保存失败: '+e.message)}}
+async function deleteUser(id){if(!confirm('确定删除该账号？'))return;try{await api(`users?id=eq.${id}`,'DELETE');loadUsers()}catch(e){alert('删除失败: '+e.message)}}
+async function loadConfigPage(){try{const items=await api('config_items?select=*&order=created_at.asc');renderConfigList('configProducts',items.filter(i=>i.type==='product'));renderConfigList('configPackages',items.filter(i=>i.type==='package'));renderConfigList('configSalesNos',items.filter(i=>i.type==='sales_no'));const rules=await api('reminder_rules?select=*&order=days_before.asc');document.getElementById('reminderRules').innerHTML=rules.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(42,51,71,0.5)"><div><span style="color:var(--warning);font-family:'JetBrains Mono',monospace;font-weight:600">${r.days_before}</span><span style="color:var(--text2);margin-left:6px">天前提醒</span>${!r.is_active?'<span class="badge badge-gray" style="margin-left:8px">已禁用</span>':''}</div><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="toggleReminderRule('${r.id}',${r.is_active})">${r.is_active?'禁用':'启用'}</button><button class="btn btn-danger btn-sm" onclick="deleteReminderRule('${r.id}')">删除</button></div></div>`).join('')}catch(e){}}
+function renderConfigList(containerId,items){document.getElementById(containerId).innerHTML=items.map(i=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(42,51,71,0.5)"><span style="font-size:13px;${!i.is_active?'color:var(--text3);text-decoration:line-through':''}">${i.name}</span><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="toggleConfig('${i.id}',${i.is_active})">${i.is_active?'禁用':'启用'}</button><button class="btn btn-danger btn-sm" onclick="deleteConfig('${i.id}')">删除</button></div></div>`).join('')||'<div style="color:var(--text3);font-size:13px;padding:8px 0">暂无数据</div>'}
+function openAddConfig(type){const titles={product:'添加产品',package:'添加套餐',sales_no:'添加销售号'};document.getElementById('configType').value=type;document.getElementById('configModalTitle').textContent=titles[type];document.getElementById('configName').value='';openModal('configModal')}
+async function saveConfig(){const type=document.getElementById('configType').value;const name=document.getElementById('configName').value.trim();if(!name){alert('请输入名称');return}try{await api('config_items','POST',{type,name});closeModal('configModal');loadConfigPage();loadConfig()}catch(e){alert('保存失败: '+e.message)}}
+async function toggleConfig(id,isActive){try{await api(`config_items?id=eq.${id}`,'PATCH',{is_active:!isActive});loadConfigPage();loadConfig()}catch(e){}}
+async function deleteConfig(id){if(!confirm('确定删除？'))return;try{await api(`config_items?id=eq.${id}`,'DELETE');loadConfigPage();loadConfig()}catch(e){alert('删除失败: '+e.message)}}
+function openAddReminder(){document.getElementById('reminderDays').value='';openModal('reminderModal')}
+async function saveReminderRule(){const days=parseInt(document.getElementById('reminderDays').value);if(!days||days<1){alert('请输入有效天数');return}try{await api('reminder_rules','POST',{days_before:days});closeModal('reminderModal');loadConfigPage()}catch(e){alert('保存失败: '+e.message)}}
+async function toggleReminderRule(id,isActive){try{await api(`reminder_rules?id=eq.${id}`,'PATCH',{is_active:!isActive});loadConfigPage()}catch(e){}}
+async function deleteReminderRule(id){if(!confirm('确定删除？'))return;try{await api(`reminder_rules?id=eq.${id}`,'DELETE');loadConfigPage()}catch(e){alert('删除失败: '+e.message)}}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')})});
+function renderPagination(containerId,total,currentPage,onPageChange){const totalPages=Math.ceil(total/PAGE_SIZE);const el=document.getElementById(containerId);if(!el)return;if(totalPages<=1){el.innerHTML=`<span>共 ${total} 条</span>`;return}el.innerHTML=`<span>共 ${total} 条</span><button class="page-btn" ${currentPage===1?'disabled':''} onclick="(${onPageChange.toString()})(${currentPage-1})">‹</button><span>${currentPage} / ${totalPages}</span><button class="page-btn" ${currentPage===totalPages?'disabled':''} onclick="(${onPageChange.toString()})(${currentPage+1})">›</button>`}
+function formatDate(str){if(!str)return'-';const d=new Date(str);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function pad(n){return n.toString().padStart(2,'0')}
+function daysUntil(dateStr){return Math.ceil((new Date(dateStr)-new Date())/86400000)}
+function orderTypeBadge(type){return{新购:'badge-blue',复购:'badge-green',续费:'badge-orange',升级:'badge-purple',补差价:'badge-gray'}[type]||'badge-gray'}
+function statusBadge(status){return{已完成:'badge-green',进行中:'badge-blue',已退款:'badge-red'}[status]||'badge-gray'}
+function payBadge(status){return{已付:'badge-green',部分付:'badge-orange',未付:'badge-red'}[status]||'badge-gray'}
+window.addEventListener('load',()=>{const saved=localStorage.getItem('crm_user');if(saved){try{currentUser=JSON.parse(saved);initApp()}catch(e){localStorage.removeItem('crm_user')}}});
+</script>
+</body>
+</html>
